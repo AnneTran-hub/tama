@@ -1,0 +1,627 @@
+/* Giao diện TaMa:
+   tông hồng pastel, nút "viên thuốc" viền đen có bóng lệch, khung trong suốt, sidebar bên trái.
+   Bootstrap 5.3 vẫn lo lưới responsive + class tiện ích (row, col, d-flex, gap...).
+   File này chỉ "thay áo": gán lại biến màu --bs-* của Bootstrap và thêm vài class riêng. */
+
+/* ===== 0. FONT INTER — file nằm trong public/fonts, chạy không cần mạng =====
+   Chỉ lấy 3 bộ ký tự: latin, tiếng Việt, latin mở rộng. Trình duyệt chỉ tải bộ nào trang thật sự dùng (unicode-range).
+   font-display: optional + preload trong index.html: font tới kịp thì dùng Inter, không kịp thì giữ font hệ thống
+   → chữ không bị "nhảy" khi font tải xong (giảm CLS — Core Web Vitals, chương 8).
+   Thứ tự có ý nghĩa: khai báo SAU được ưu tiên → chữ có dấu lấy từ bộ tiếng Việt (10KB) thay vì latin mở rộng (85KB) */
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: optional;
+  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: optional;
+  src: url("/fonts/inter-vietnamese-wght-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: optional;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ===== 1. BIẾN MÀU — giao diện sáng ===== */
+:root,
+[data-bs-theme="light"] {
+  --primary: #f7b2c8;      /* hồng pastel: nút chính, mục menu đang chọn, vòng tiến độ */
+  --on-primary: #1f1d2b;   /* chữ nằm trên nền hồng */
+  --outline: #1f1d2b;      /* viền đen của nút, khung */
+  --accent-text: #c2255c;  /* chữ nhấn, link: hồng đậm để đọc rõ trên nền trắng */
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-solid: #fff;   /* hộp thoại, toast: nền đặc */
+  --muted: #6b6987;        /* chữ phụ (đủ tương phản 4.5:1 để dễ đọc) */
+  --border: rgba(31, 29, 43, 0.08);
+  --tag-bg: rgba(31, 29, 43, 0.05);
+  --hover-bg: #fde6ee;     /* nền khi rê chuột */
+  --shadow: 0 10px 30px rgba(240, 140, 170, 0.12);
+  --radius: 20px;
+  --danger: #d93036;
+
+  /* Thẻ bài tập: màu nền + màu chữ theo độ ưu tiên */
+  --high-bg: #fff4f7;   --high-fg: #c2255c;
+  --medium-bg: #fff7ee; --medium-fg: #9a5600;
+  --low-bg: #f3f4ff;    --low-fg: #4c4cc4;
+
+  /* Trạng thái: chấm màu đầu cột Kanban (đậm) + khối trên thanh phân đoạn (nhạt) */
+  --todo: #4c4cc4;  --todo-bg: #e2e3ff;
+  --doing: #d9820f; --doing-bg: #ffe4c2;
+  --done: #2f9e44;  --done-bg: #c9f0d3;
+  --seg-text: #1f1d2b;
+
+  /* Huy hiệu hạn nộp */
+  --soon-bg: #ffe8a3; --soon-fg: #6b4a00;
+  --ok-bg: #d3f5dc;   --ok-fg: #1e6b34;
+
+  /* 8 màu môn học: thứ tự đã kiểm tra để người mù màu vẫn phân biệt được 2 màu cạnh nhau */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+
+  /* Gán lại biến của Bootstrap → các class có sẵn (text-body-secondary, form-control, link...) tự theo tông mới */
+  --bs-body-font-family: "Inter Variable", system-ui, "Segoe UI", sans-serif;
+  --bs-body-color: #23223a;
+  --bs-body-color-rgb: 35, 34, 58;
+  --bs-body-bg: #fbf3f6;
+  --bs-secondary-color: var(--muted);
+  --bs-secondary-bg: #f8e9ef;
+  --bs-tertiary-bg: #fdf1f5;
+  --bs-border-color: rgba(31, 29, 43, 0.14);
+  --bs-link-color: #c2255c;
+  --bs-link-color-rgb: 194, 37, 92;
+  --bs-link-hover-color: #96144a;
+  --bs-link-hover-color-rgb: 150, 20, 74;
+  --bs-border-radius: 12px;
+}
+
+/* ===== Giao diện tối: chỉ đổi giá trị biến (nền tím than, viền hồng) ===== */
+[data-bs-theme="dark"] {
+  --accent-text: #f7b2c8;
+  --outline: #f7b2c8;      /* viền đen không thấy trên nền tối → đổi sang viền hồng */
+  --surface: rgba(30, 26, 54, 0.55);
+  --surface-solid: #1e1a36;
+  --muted: #a39fbd;
+  --border: rgba(255, 255, 255, 0.09);
+  --tag-bg: rgba(255, 255, 255, 0.08);
+  --hover-bg: rgba(247, 178, 200, 0.12);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+
+  --high-bg: rgba(255, 95, 140, 0.16);   --high-fg: #ff9ebd;
+  --medium-bg: rgba(255, 170, 80, 0.15); --medium-fg: #ffc285;
+  --low-bg: rgba(120, 150, 255, 0.17);   --low-fg: #a5b8ff;
+
+  --todo: #a5b8ff;  --todo-bg: rgba(120, 150, 255, 0.28);
+  --doing: #ffc285; --doing-bg: rgba(255, 170, 80, 0.28);
+  --done: #69db7c;  --done-bg: rgba(80, 200, 120, 0.28);
+  --seg-text: #ecebf5;
+
+  --soon-bg: rgba(255, 200, 80, 0.18); --soon-fg: #ffd479;
+  --ok-bg: rgba(80, 200, 120, 0.18);   --ok-fg: #8ce99a;
+
+  /* Màu môn học bản tối: cùng tông, chỉnh độ sáng cho hợp nền tối */
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+
+  --bs-body-color: #ecebf5;
+  --bs-body-color-rgb: 236, 235, 245;
+  --bs-body-bg: #0f0c1d;
+  --bs-secondary-color: var(--muted);
+  --bs-secondary-bg: rgba(255, 255, 255, 0.08);
+  --bs-tertiary-bg: rgba(255, 255, 255, 0.04);
+  --bs-border-color: rgba(255, 255, 255, 0.14);
+  --bs-link-color: #f7b2c8;
+  --bs-link-color-rgb: 247, 178, 200;
+  --bs-link-hover-color: #ffd6e4;
+  --bs-link-hover-color-rgb: 255, 214, 228;
+}
+
+/* ===== 2. NỀN TRANG (không dùng ảnh, chỉ dùng gradient) ===== */
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 0% 0%, #fff, transparent 50%),
+    radial-gradient(ellipse at 100% 100%, #fbd9e5, transparent 55%),
+    linear-gradient(180deg, #fdf8fa 0%, #f9ecf1 100%);
+}
+[data-bs-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 90% 100%, rgba(124, 58, 237, 0.45), transparent 55%),
+    radial-gradient(ellipse at 0% 0%, rgba(76, 29, 149, 0.35), transparent 50%),
+    linear-gradient(160deg, #0f0c1d 0%, #171331 55%, #24164a 100%);
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+}
+
+/* Chữ nhỏ, viết hoa, giãn chữ: nhãn, tiêu đề phụ */
+.label,
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.min-w-0 {
+  min-width: 0; /* cho phép chữ dài bị cắt "..." thay vì đẩy tràn khung */
+}
+
+/* ===== 3. KHUNG (panel) ===== */
+.panel {
+  padding: 22px 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface); /* nền trắng/tím trong suốt nhẹ → gradient phía sau xuyên qua */
+  box-shadow: var(--shadow);
+}
+/* Tiêu đề trong khung: chữ nhỏ viết hoa */
+.panel-title {
+  margin-bottom: 1rem;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@media (max-width: 575.98px) {
+  .panel {
+    padding: 16px;
+  }
+}
+
+/* ===== 4. NÚT BẤM ===== */
+/* Mọi nút Bootstrap thành hình viên thuốc */
+.btn {
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.5rem;
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-width: 1.5px;
+  --bs-btn-border-radius: 999px;
+  letter-spacing: 0.03em;
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.btn-sm {
+  --bs-btn-padding-x: 0.85rem;
+  --bs-btn-padding-y: 0.3rem;
+  --bs-btn-border-radius: 999px;
+}
+
+/* Nút chính (hồng) và nút viền (trong suốt): viền đen + bóng lệch → nổi khối */
+.btn-primary,
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-danger {
+  --bs-btn-border-color: var(--outline);
+  --bs-btn-hover-border-color: var(--outline);
+  --bs-btn-active-border-color: var(--outline);
+  --bs-btn-disabled-border-color: var(--outline);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+.btn-primary {
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary);
+  --bs-btn-disabled-color: var(--on-primary);
+  --bs-btn-disabled-bg: var(--primary);
+}
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-danger {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--hover-bg);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-hover-color: var(--danger);
+}
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #ff8a8f;
+  --bs-btn-hover-color: #ff8a8f;
+}
+/* Rê chuột: nút "nhấn xuống", bóng biến mất */
+.btn-primary:hover,
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-danger:hover {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--outline);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Nút nhỏ trong thẻ (Sửa, Xóa...): không viền, nền mờ */
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tag-bg);
+  color: var(--card-fg, var(--bs-body-color));
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-soft:hover {
+  background: var(--hover-bg);
+}
+.btn-soft:focus-visible {
+  outline: 2px solid var(--outline);
+}
+
+/* Tab dạng viên thuốc, chữ viết hoa (lọc trạng thái, chọn kiểu xem, chọn sáng/tối...) */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--bs-body-color);
+  background: var(--hover-bg);
+}
+/* Tab đang chọn: dùng cho <button class="tab active"> và cho radio ẩn + <label class="tab"> */
+.tab.active,
+.btn-check:checked + .tab {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: inset 0 0 0 1.5px var(--outline); /* viền vẽ bên trong → không làm lệch chữ */
+}
+.tab:focus-visible,
+.btn-check:focus-visible + .tab {
+  outline: 2px solid var(--outline);
+  outline-offset: 2px;
+}
+
+/* ===== 5. Ô NHẬP LIỆU ===== */
+.form-control,
+.form-select {
+  padding: 0.55rem 0.9rem;
+  border-color: var(--border);
+  border-radius: 12px;
+  background-color: var(--surface);
+}
+.form-select {
+  padding-right: 2.25rem; /* chừa chỗ cho mũi tên */
+}
+.form-select-sm {
+  padding: 0.25rem 2rem 0.25rem 0.6rem;
+  border-radius: 8px;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--outline);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--hover-bg); /* viền hồng nhạt quanh ô đang nhập */
+}
+.form-check-input:checked {
+  border-color: var(--outline);
+  background-color: var(--primary);
+}
+.form-check-input:focus {
+  border-color: var(--outline);
+  box-shadow: 0 0 0 3px var(--hover-bg);
+}
+
+/* ===== 6. NHÃN NHỎ (tag) ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--card-fg, var(--bs-body-color));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* số đếm ngược không nhảy độ rộng */
+}
+.tag-overdue { background: var(--danger); color: #fff; }
+.tag-soon { background: var(--soon-bg); color: var(--soon-fg); }
+.tag-done { background: var(--ok-bg); color: var(--ok-fg); }
+
+/* Chấm tròn màu môn học (màu lấy từ biến --c do component truyền vào) */
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--c);
+}
+.swatch-lg {
+  width: 1.25rem;
+  height: 1.25rem;
+  box-shadow: 0 0 0 1.5px var(--outline);
+}
+
+/* ===== 7. HỘP THOẠI & TOAST: nền đặc, viền + bóng lệch như nút ===== */
+.modal {
+  --bs-modal-bg: var(--surface-solid);
+  --bs-modal-border-color: var(--outline);
+  --bs-modal-border-width: 1.5px;
+  --bs-modal-border-radius: var(--radius);
+  --bs-modal-inner-border-radius: calc(var(--radius) - 1.5px);
+  --bs-modal-header-border-color: var(--border);
+  --bs-modal-footer-border-color: var(--border);
+}
+.modal-content {
+  box-shadow: 6px 6px 0 var(--outline);
+}
+.modal-backdrop {
+  --bs-backdrop-bg: #1f1d2b;
+  --bs-backdrop-opacity: 0.4;
+}
+
+.toast {
+  --bs-toast-bg: var(--surface-solid);
+  --bs-toast-color: var(--bs-body-color);
+  --bs-toast-border-width: 1.5px;
+  --bs-toast-border-color: var(--outline);
+  --bs-toast-border-radius: 16px;
+  --bs-toast-box-shadow: 4px 4px 0 var(--outline);
+}
+
+/* ===== 8. THỐNG KÊ ===== */
+/* Thanh tiến độ: viền đen bo tròn, phần đã xong tô hồng + vạch đen ở đầu */
+.meter {
+  height: 12px;
+  border: 1.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--hover-bg);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  background: var(--primary);
+  box-shadow: 1.5px 0 0 var(--outline);
+  transition: width 0.3s;
+}
+
+/* Mỗi môn 1 hàng: tên | thanh | số. Điện thoại: thanh xuống dòng dưới tên */
+.meter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) 1fr 3rem;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.meter-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+.meter-name:hover {
+  text-decoration: underline;
+}
+.meter-figure {
+  text-align: right;
+  font-variant-numeric: tabular-nums; /* số thẳng cột giữa các hàng */
+}
+@media (max-width: 575.98px) {
+  .meter-row {
+    grid-template-columns: 1fr auto;
+  }
+  .meter-row .meter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Thanh phân đoạn: mỗi trạng thái 1 khối viền đen, rộng theo số bài */
+.seg-bar {
+  display: flex;
+  gap: 4px;
+  height: 32px;
+}
+.seg {
+  display: flex;
+  align-items: center;
+  min-width: 8px;
+  padding-left: 0.6rem;
+  border: 1.5px solid var(--outline);
+  border-radius: 10px;
+  color: var(--seg-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.seg-todo { background: var(--todo-bg); }
+.seg-doing { background: var(--doing-bg); }
+.seg-done { background: var(--done-bg); }
+.legend-key {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1.5px solid var(--outline);
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+
+/* Đầu cột Kanban (dùng ở trang Bài tập và ô "Cần làm sớm"): chấm màu + tiêu đề + số đếm */
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.count {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--hover-bg);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Chấm màu trạng thái (đầu cột Kanban) */
+.dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot-todo { background: var(--todo); }
+.dot-doing { background: var(--doing); }
+.dot-done { background: var(--done); }
+
+/* ===== 9. CHỌN MÀU MÔN HỌC (trong form) ===== */
+.color-option {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--c);
+  cursor: pointer;
+}
+.btn-check:checked + .color-option {
+  box-shadow: 0 0 0 3px var(--surface-solid), 0 0 0 5px var(--outline); /* vòng viền quanh màu đang chọn */
+}
+.btn-check:focus-visible + .color-option {
+  outline: 2px solid var(--outline);
+  outline-offset: 6px;
+}
+
+/* ===== 10. LỊCH THÁNG: lưới 7 cột ===== */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal-weekday {
+  padding: 0.5rem 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 6.5rem;
+  padding: 0.25rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.cal-day:nth-child(7n + 1) {
+  border-left: 0; /* ô đầu mỗi hàng (thứ Hai) không cần viền trái */
+}
+.cal-day:hover {
+  background: var(--hover-bg);
+}
+.cal-day.is-out {
+  color: var(--muted);
+  background: var(--tag-bg);
+}
+/* Dùng box-shadow thay vì outline: Bootstrap tự xóa outline của nút vừa bấm bằng chuột */
+.cal-day.is-selected {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--outline);
+}
+.cal-num {
+  display: inline-grid;
+  place-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.875rem;
+}
+.cal-day.is-today .cal-num {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
+  font-weight: 700;
+}
+.cal-chip {
+  overflow: hidden;
+  padding: 0 0.3rem;
+  border-left: 3px solid var(--c);
+  border-radius: 4px;
+  background: var(--tag-bg);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cal-chip.is-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.cal-more {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Điện thoại: ô lịch nhỏ → bài tập chỉ còn chấm màu */
+@media (max-width: 575.98px) {
+  .cal-day {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-height: 3.75rem;
+  }
+  .cal-num {
+    width: 100%;
+    border-radius: 0.5rem;
+  }
+  .cal-chip {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c);
+    font-size: 0;
+  }
+  .cal-more {
+    font-size: 0.625rem;
+  }
+}

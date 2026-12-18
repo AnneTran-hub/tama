@@ -1,0 +1,22 @@
+# Thư viện và bản build (tạo lại được bằng npm install / npm run build)
+node_modules
+dist
+*.log
+
+# Biến môi trường, khóa bí mật
+.env
+.env.*
+
+# File cá nhân: báo cáo, slide, file nén (không đưa lên repo công khai)
+*.docx
+*.pptx
+*.pdf
+*.zip
+*.rar
+
+# File rác của hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

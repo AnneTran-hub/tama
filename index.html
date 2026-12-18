@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaMa - Quản lý môn học, bài tập và hạn nộp cho sinh viên</title>
+  <meta name="description" content="TaMa giúp sinh viên quản lý môn học, bài tập và hạn nộp: lọc, sắp xếp, lịch deadline, nhắc hạn và thống kê tiến độ học tập.">
+  <meta name="theme-color" content="#f7b2c8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- Tải trước font Inter để chữ hiện đúng font ngay từ đầu -->
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Đặt sẵn chế độ sáng/tối đã lưu TRƯỚC khi Vue chạy → mở trang ở chế độ tối không bị nháy trắng -->
+  <script>
+    try {
+      document.documentElement.dataset.bsTheme = JSON.parse(localStorage.getItem("tama-data")).settings.theme;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>TaMa cần bật JavaScript để hoạt động.</noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
